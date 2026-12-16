@@ -35,7 +35,8 @@ Every shop connection is a module of its own (D-1006,
 
 ## Development
 
-`composer install`, then `vendor/bin/phpunit` (core suite, no WordPress) and `php scripts/dev/load-order-check.php`.
+`composer install`, then `vendor/bin/phpunit` (core suite, no WordPress), `php scripts/dev/load-order-check.php` and
+`php scripts/dev/old-list-check.php`.
 The feed in `tests/Core/fixtures` follows Awin's standard columns and is synthetic.
 
 ## License
