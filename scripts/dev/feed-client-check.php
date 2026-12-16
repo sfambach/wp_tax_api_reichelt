@@ -75,7 +75,7 @@ try {
 $reader = new stdClass();
 $tabs = Plugin::tab(['reichelt' => ['title' => 'Reichelt', 'version' => '9.9', 'reader' => $reader, 'guide' => static fn (): string => '<p>MAIL</p>', 'render' => static fn (): string => '', 'save' => static fn (): null => null]]);
 $check('the tab of Mail Readers keeps its reader and gets the feed', ($tabs['reichelt']['reader'] ?? null) === $reader && $tabs['reichelt']['version'] === Plugin::VERSION
-    && str_contains(($tabs['reichelt']['guide'])(), 'Awin') && str_contains(($tabs['reichelt']['guide'])(), 'MAIL'));
+    && str_contains(($tabs['reichelt']['guide'])(), 'awin.com') && str_contains(($tabs['reichelt']['guide'])(), 'MAIL'));
 $alone = Plugin::tab([]);
 $check('alone the tab is the module\'s', isset($alone['reichelt']['render']) && ! isset($alone['reichelt']['reader']));
 
