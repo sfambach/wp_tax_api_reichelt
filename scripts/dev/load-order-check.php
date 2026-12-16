@@ -16,6 +16,7 @@ function esc_html__(string $text, string $domain = 'default'): string { return $
 function esc_html(string $text): string { return $text; }
 function __(string $text, string $domain = 'default'): string { return $text; }
 function load_plugin_textdomain(string $domain, bool|string $deprecated = false, string|false $path = false): bool { return true; }
+function register_deactivation_hook(string $file, callable $callback): void {}
 function plugin_basename(string $file): string { return basename($file); }
 
 $root = dirname(__DIR__, 2);

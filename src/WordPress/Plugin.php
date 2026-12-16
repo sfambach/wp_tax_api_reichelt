@@ -45,6 +45,13 @@ final class Plugin
             }
 
             add_filter('taxmod_supplier_offers', [self::class, 'offers'], 20, 2);
+            // Nightly renewal of the list (Stefan 16.12.2026), so the purchasing page seldom waits for a download.
+            add_action(FeedClient::NIGHTLY, static fn () => FeedClient::nightly(self::address()));
+            add_action('init', static function (): void {
+                if ((is_admin() || wp_doing_cron()) && ! wp_next_scheduled(FeedClient::NIGHTLY)) {
+                    wp_schedule_event(FeedClient::nextNight(), 'daily', FeedClient::NIGHTLY);
+                }
+            });
             // One tab «Reichelt» (D-1007): Taxmod Mail Readers registers it first, with the mail reader; the feed joins it after
             // (priority 31), keeping the reader so the part «Mail» stays. Alone, the tab is this module's.
             add_filter('taxmod_config_tabs', [self::class, 'tab'], 31);
@@ -127,10 +134,21 @@ final class Plugin
             ? esc_html__('No list kept yet; it is loaded on the first search.', 'taxapireichelt')
             : esc_html(sprintf(
                 /* translators: 1: number of articles, 2: hours since loading */
-                __('%1$s articles, loaded %2$s hours ago. It is loaded again on the first search after a day.', 'taxapireichelt'),
+                __('%1$s articles, loaded %2$s hours ago. It is renewed every night, or on the first search after a day.', 'taxapireichelt'),
                 number_format_i18n(FeedClient::count()),
                 number_format_i18n($age / HOUR_IN_SECONDS, 1)
             ));
+        $failed = FeedClient::failed();
+
+        if ($failed !== null) {
+            $state .= '<br>' . esc_html(sprintf(
+                /* translators: 1: date and time, 2: the reason */
+                __('The nightly renewal of %1$s failed: %2$s', 'taxapireichelt'),
+                wp_date(get_option('date_format') . ' ' . get_option('time_format'), $failed['at']),
+                self::message(FeedError::kept($failed['reason'], $failed['detail']))
+            ));
+        }
+
         $html .= '<tr><th scope="row">' . esc_html__('Kept list', 'taxapireichelt') . '</th><td>' . $state
             . '<p><label>' . ListPage::field(InputKind::Flag, 'taxapireichelt_load') . ' ' . esc_html__('Load the feed again when saving', 'taxapireichelt') . '</label></p></td></tr>';
         $html .= '</tbody></table>';

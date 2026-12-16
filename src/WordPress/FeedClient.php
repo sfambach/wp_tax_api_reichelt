@@ -26,6 +26,12 @@ final class FeedClient
     /** When the list was last read and how many articles it has; not secret. */
     public const STATE = 'taxmod_reichelt_feed';
 
+    /** The nightly renewal (Stefan 16.12.2026: «täglich, wöchentlich reicht auch»), run by WordPress cron — on Strato by its hourly cron job. */
+    public const NIGHTLY = 'taxmod_reichelt_feed_nightly';
+
+    /** The last nightly try that failed (reason and when), until one succeeds; not secret. */
+    public const FAILED = 'taxmod_reichelt_feed_failed';
+
     private readonly HttpTransport $transport;
 
     public function __construct(private readonly StoredSecrets $url, ?HttpTransport $transport = null)
@@ -123,6 +129,42 @@ final class FeedClient
         return $count;
     }
 
+    /**
+     * The nightly renewal: loads the feed when an address is stored and the kept list is older than a day (a search may
+     * have renewed it already). A failure is kept for the settings, never thrown — cron has no one to tell.
+     */
+    public static function nightly(StoredSecrets $url, ?HttpTransport $transport = null): void
+    {
+        $age = self::age();
+
+        if ($url->values() === null || ($age !== null && $age < self::FRESH - HOUR_IN_SECONDS)) {
+            return;
+        }
+
+        try {
+            (new self($url, $transport))->load();
+            delete_option(self::FAILED);
+        } catch (FeedError $e) {
+            update_option(self::FAILED, ['at' => time(), 'reason' => $e->reason, 'detail' => $e->detail], false);
+        }
+    }
+
+    /** @return array{at: int, reason: string, detail: string}|null the last nightly failure, null after a success */
+    public static function failed(): ?array
+    {
+        $failed = get_option(self::FAILED, null);
+
+        return is_array($failed) && isset($failed['at'], $failed['reason']) ? ['at' => (int) $failed['at'], 'reason' => (string) $failed['reason'], 'detail' => (string) ($failed['detail'] ?? '')] : null;
+    }
+
+    /** The next night at 04:00 site time, for the first schedule. */
+    public static function nextNight(): int
+    {
+        $night = new \DateTimeImmutable('today 04:00', wp_timezone());
+
+        return ($night->getTimestamp() > time() ? $night : $night->modify('+1 day'))->getTimestamp();
+    }
+
     /** Seconds since the list was read, null when there is none. */
     public static function age(): ?int
     {
@@ -144,6 +186,7 @@ final class FeedClient
     {
         @unlink(self::file());
         delete_option(self::STATE);
+        delete_option(self::FAILED);
     }
 
     private static function file(): string

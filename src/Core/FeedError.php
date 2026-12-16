@@ -12,6 +12,12 @@ final class FeedError extends \RuntimeException
         parent::__construct($reason . ': ' . $detail);
     }
 
+    /** A failure kept from before (the nightly renewal's), read back to be worded. */
+    public static function kept(string $reason, string $detail): self
+    {
+        return new self($reason, $detail);
+    }
+
     public static function noUrl(): self
     {
         return new self('no_url', '');

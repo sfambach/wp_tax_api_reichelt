@@ -21,6 +21,9 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
+// The nightly renewal stops with the module (hook name written out: nothing of the module is loaded here).
+register_deactivation_hook(__FILE__, static fn () => wp_clear_scheduled_hook('taxmod_reichelt_feed_nightly'));
+
 $taxapireicheltAutoloader = __DIR__ . '/vendor/autoload.php';
 
 if (! is_readable($taxapireicheltAutoloader)) {
