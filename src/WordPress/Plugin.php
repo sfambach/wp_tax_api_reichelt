@@ -13,7 +13,7 @@ use TaxApiReichelt\Core\ReicheltShop;
  */
 final class Plugin
 {
-    public const VERSION = '0.0.5';
+    public const VERSION = '0.0.6';
     /**
      * The oldest modeller this release stands on (U3, W1-07): the gate asks it and the notice names it, so the two cannot
      * drift. A plain string — read before the modeller is loaded, it must name none of its classes (outage of 26.11.2026).
