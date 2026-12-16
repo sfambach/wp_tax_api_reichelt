@@ -208,9 +208,10 @@ final class Plugin
 
             $url = is_string($post['taxapireichelt_url'] ?? null) ? trim(esc_url_raw($post['taxapireichelt_url'])) : '';
 
-            // Earth e2e 16.12.: a wrong host was dropped under «Saved.» — the modeller shows this reason instead (string answer).
-            if ($url !== '' && ! AwinFeed::isFeedUrl($url)) {
-                return __('The address is not an Awin feed download (https://productdata.awin.com/datafeed/…); the stored one is kept.', 'taxapireichelt');
+            $refused = self::refusal($url);
+
+            if ($refused !== null) {
+                return $refused;
             }
 
             $address->save([$url]);
@@ -225,6 +226,17 @@ final class Plugin
         }
 
         return $address->values() !== null;
+    }
+
+    /**
+     * Earth e2e 16.12.: a typed address on the wrong host was dropped under «Saved.» — why it is not taken, or null when it is (an
+     * empty field keeps the stored address). The modeller shows the reason instead of «Saved.».
+     */
+    public static function refusal(string $url): ?string
+    {
+        return $url === '' || AwinFeed::isFeedUrl($url)
+            ? null
+            : __('The address is not an Awin feed download (https://productdata.awin.com/datafeed/…); the stored one is kept.', 'taxapireichelt');
     }
 
     private static function client(): FeedClient

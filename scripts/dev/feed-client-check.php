@@ -18,6 +18,7 @@ function update_option(string $name, mixed $value, mixed $autoload = null): bool
 function delete_option(string $name): bool { global $options; unset($options[$name]); return true; }
 function wp_mkdir_p(string $dir): bool { return is_dir($dir) || mkdir($dir, 0777, true); }
 function esc_html__(string $text, string $domain = 'default'): string { return $text; }
+function __(string $text, string $domain = 'default'): string { return $text; }
 function register_deactivation_hook(string $file, callable $callback): void {}
 function wp_salt(string $scheme = 'auth'): string { return 'salt'; }
 
@@ -95,6 +96,12 @@ $check('the tab of Mail Readers keeps its reader and gets the feed', ($tabs['rei
     && str_contains(($tabs['reichelt']['guide'])(), 'awin.com') && str_contains(($tabs['reichelt']['guide'])(), 'MAIL'));
 $alone = Plugin::tab([]);
 $check('alone the tab is the module\'s', isset($alone['reichelt']['render']) && ! isset($alone['reichelt']['reader']));
+
+// Earth e2e 16.12.: a typed address on the wrong host is refused with its reason (the modeller shows it instead of «Saved.»);
+// Awin's own address and an empty field (keep the stored one) are taken.
+$check('a wrong host gives the reason, Awin\'s address and an empty field none',
+    str_contains((string) Plugin::refusal('https://example.org/datafeed/x.csv'), 'not an Awin feed download')
+    && Plugin::refusal(TAXREICHELT_FEED_URL) === null && Plugin::refusal('') === null);
 
 array_map('unlink', array_filter(glob(WP_CONTENT_DIR . '/taxmod-reichelt/{,.}*', GLOB_BRACE) ?: [], 'is_file'));
 @rmdir(WP_CONTENT_DIR . '/taxmod-reichelt');
