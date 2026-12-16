@@ -2,7 +2,7 @@
 
 Reichelt connection for the [Taxonomy Modeller](https://github.com/sfambach/wp-taxonomy-modeler) (WordPress plugin).
 
-**Status 0.0.3 (needs the modeller release with the Awin feed building block `AwinFeedTab`, see `Plugin::MIN_MODELLER`;
+**Status 0.0.5 (needs the modeller release with the Awin feed building block `AwinFeedTab`, see `Plugin::MIN_MODELLER`;
 Taxmod Stock with `breaks` (Lager #347)):**
 
 - **Prices from Reichelt's product feed.** Reichelt has no API, and its shop answers robots with a security check, so the
@@ -14,8 +14,9 @@ Taxmod Stock with `breaks` (Lager #347)):**
 - Search, loading, the kept list and the tab come from the modeller's building block (`Taxmod\WordPress\Import\AwinFeedTab`),
   shared with [Taxmod Conrad](https://github.com/sfambach/wp_tax_api_conrad): Reichelt number, maker number or EAN first
   (spaces, dashes and dots ignored: «BC 547C» is «BC547C»), then name words; the feed's one price as a break from 1 (VAT
-  included); downloaded only when asked and the list is older than a day (D-1713: at most 3 a day), kept in
-  `wp-content/taxmod-awin/reichelt.tsv` (closed to the web).
+  included); renewed every night at 04:00 (D-1780, WordPress cron; on Strato driven by its hourly cron job) and when asked while the
+  list is older than a day (D-1713: at most 3 downloads a day), kept in `wp-content/taxmod-awin/reichelt.tsv` (closed to
+  the web); a failed night is shown in the tab until the next success.
 - The tab «Reichelt» joins the mail part of [Taxmod Mail Readers](https://github.com/sfambach/wp_tax_api_mailreaders), which
   reads Reichelt's mails since D-1591.
 - **Not:** price breaks (the feed has one price), cart and orders (cart file as before).

@@ -13,13 +13,13 @@ use TaxApiReichelt\Core\ReicheltShop;
  */
 final class Plugin
 {
-    public const VERSION = '0.0.3';
+    public const VERSION = '0.0.5';
     /**
      * The oldest modeller this release stands on (U3, W1-07): the gate asks it and the notice names it, so the two cannot
      * drift. A plain string — read before the modeller is loaded, it must name none of its classes (outage of 26.11.2026).
-     * The modeller release with the Awin feed building block.
+     * The modeller release with the Awin feed building block (with its nightly renewal, D-1780).
      */
-    public const MIN_MODELLER = '0.2.405';
+    public const MIN_MODELLER = '0.2.406';
 
     public static function boot(): void
     {
@@ -35,6 +35,11 @@ final class Plugin
                     )) . '</p></div>');
 
                 return;
+            }
+
+            // The nightly renewal of 0.0.4/0.0.5 runs in the modeller's building block now (taxmod_awin_nightly_reichelt).
+            if (wp_next_scheduled('taxmod_reichelt_feed_nightly')) {
+                wp_clear_scheduled_hook('taxmod_reichelt_feed_nightly');
             }
 
             (new \Taxmod\WordPress\Import\AwinFeedTab(ReicheltShop::SLUG, ReicheltShop::MERCHANT, ReicheltShop::CONSTANT, self::VERSION, self::guide(...)))->register();
