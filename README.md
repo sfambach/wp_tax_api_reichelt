@@ -2,7 +2,8 @@
 
 Reichelt connection for the [Taxonomy Modeller](https://github.com/sfambach/wp-taxonomy-modeler) (WordPress plugin).
 
-**Status 0.0.1 (needs modeller 0.2.343: limited HTTP port D-1713 and `StoredSecrets`; Taxmod Stock with `breaks` (Lager #347)):**
+**Status 0.0.3 (needs the modeller release with the Awin feed building block `AwinFeedTab`, see `Plugin::MIN_MODELLER`;
+Taxmod Stock with `breaks` (Lager #347)):**
 
 - **Prices from Reichelt's product feed.** Reichelt has no API, and its shop answers robots with a security check, so the
   module does not read the shop. Reichelt hands its whole range as a product feed to publishers of the affiliate network
@@ -10,16 +11,14 @@ Reichelt connection for the [Taxonomy Modeller](https://github.com/sfambach/wp-t
   modeller's vault, or `TAXREICHELT_FEED_URL` in wp-config.php — the purchasing page «Einkauf» of
   [Taxmod Stock](https://github.com/sfambach/wp_tax_stock) shows Reichelt's offers per position in the Reichelt column
   (filter `taxmod_supplier_offers`, D-1027 E6).
-- **Search:** Reichelt's article number, the maker's number or the EAN first (spaces, dashes and dots ignored: «BC 547C» is
-  «BC547C»), then articles whose name holds every word. At most 10 hits.
-- Per offer: Reichelt number, maker and maker number, name, stock when the feed has it, and the feed's one price as a break
-  from 1 (the shop price for private customers, VAT included), with the shop link (not the affiliate link).
-- **Loading:** only when asked — a search, or «Load the feed again when saving» — and the kept list is older than a day;
-  then the feed (CSV, gzip or plain) is downloaded over the modeller's limited port (D-1713: at most 3 a day) and read into
-  a slim list in `wp-content/taxmod-reichelt/` (closed to the web). A search reads that list, never the web. When a renewal
-  fails, the older list keeps answering and the page says why.
-- **Not:** price breaks (the feed has one price), cart and orders (cart file as before), mails (moved to
-  [Taxmod Mail Readers](https://github.com/sfambach/wp_tax_api_mailreaders), D-1591).
+- Search, loading, the kept list and the tab come from the modeller's building block (`Taxmod\WordPress\Import\AwinFeedTab`),
+  shared with [Taxmod Conrad](https://github.com/sfambach/wp_tax_api_conrad): Reichelt number, maker number or EAN first
+  (spaces, dashes and dots ignored: «BC 547C» is «BC547C»), then name words; the feed's one price as a break from 1 (VAT
+  included); downloaded only when asked and the list is older than a day (D-1713: at most 3 a day), kept in
+  `wp-content/taxmod-awin/reichelt.tsv` (closed to the web).
+- The tab «Reichelt» joins the mail part of [Taxmod Mail Readers](https://github.com/sfambach/wp_tax_api_mailreaders), which
+  reads Reichelt's mails since D-1591.
+- **Not:** price breaks (the feed has one price), cart and orders (cart file as before).
 
 Every shop connection is a module of its own (D-1006,
 [concept](https://github.com/sfambach/wp-taxonomy-modeler/blob/main/docs/pakete/import/module-schnitt.md)).
@@ -35,8 +34,8 @@ Every shop connection is a module of its own (D-1006,
 
 ## Development
 
-`composer install`, then `vendor/bin/phpunit` (core suite, no WordPress), `php scripts/dev/load-order-check.php` and
-`php scripts/dev/feed-client-check.php`. The feed in `tests/Core/fixtures` follows Awin's standard columns and is synthetic.
+`composer install`, then `vendor/bin/phpunit` (core suite, no WordPress) and `php scripts/dev/load-order-check.php`.
+The feed in `tests/Core/fixtures` follows Awin's standard columns and is synthetic.
 
 ## License
 
