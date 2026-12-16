@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Taxmod Reichelt
  * Description:       Reichelt for the Taxonomy Modeller: prices from Reichelt's product feed (Awin) for the purchasing page.
- * Version:           0.0.4
+ * Version:           0.0.5
  * Requires at least: 6.9
  * Requires PHP:      8.2
  * Author:            Stefan Fambach (SteFam), Claude (Anthropic AI)
