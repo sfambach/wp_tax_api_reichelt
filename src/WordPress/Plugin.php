@@ -114,26 +114,24 @@ final class Plugin
         }
 
         $placeholder = $address->isStored() ? __('stored — leave empty to keep it', 'taxapireichelt') : 'https://productdata.awin.com/datafeed/download/apikey/…';
-        $html       .= '<table class="form-table" role="presentation"><tbody>';
-        $html       .= $address->fromConstant()
-            ? '<tr><td colspan="2">' . esc_html__('The feed address comes from TAXREICHELT_FEED_URL in wp-config.php.', 'taxapireichelt') . '</td></tr>'
-            : '<tr><th scope="row"><label for="taxapireichelt_url">' . esc_html__('Feed address', 'taxapireichelt') . '</label></th><td>'
-                . ListPage::field(InputKind::Secret, 'taxapireichelt_url', '', ['id' => 'taxapireichelt_url', 'size' => 60, 'placeholder' => $placeholder])
-                . '<p class="description">' . esc_html__('From ui.awin.com › Toolbox › Create-a-Feed: the download link of a CSV feed of the Reichelt programme. It holds your Awin key and is stored encrypted.', 'taxapireichelt') . '</p>'
-                . ($address->isStored() ? '<p><label>' . ListPage::field(InputKind::Flag, 'taxapireichelt_forget') . ' ' . esc_html__('Delete the stored address and the kept list', 'taxapireichelt') . '</label></p>' : '')
-                . '</td></tr>';
+        $rows = $address->fromConstant() ? [] : [
+            ['label' => __('Feed address', 'taxapireichelt'), 'control' => ListPage::field(InputKind::Secret, 'taxapireichelt_url', '', ['id' => 'taxapireichelt_url', 'size' => 60, 'placeholder' => $placeholder]), 'for' => 'taxapireichelt_url',
+                'hint' => __('From ui.awin.com › Toolbox › Create-a-Feed: the download link of a CSV feed of the Reichelt programme. It holds your Awin key and is stored encrypted.', 'taxapireichelt')],
+            ...($address->isStored() ? [['label' => __('Delete the stored address and the kept list', 'taxapireichelt'), 'control' => ListPage::field(InputKind::Flag, 'taxapireichelt_forget')]] : []),
+        ];
+        $html .= $address->fromConstant() ? '<p>' . esc_html__('The feed address comes from TAXREICHELT_FEED_URL in wp-config.php.', 'taxapireichelt') . '</p>' : '';
         $age   = FeedClient::age();
         $state = $age === null
-            ? esc_html__('No list kept yet; it is loaded on the first search.', 'taxapireichelt')
-            : esc_html(sprintf(
+            ? __('No list kept yet; it is loaded on the first search.', 'taxapireichelt')
+            : sprintf(
                 /* translators: 1: number of articles, 2: hours since loading */
                 __('%1$s articles, loaded %2$s hours ago. It is loaded again on the first search after a day.', 'taxapireichelt'),
                 number_format_i18n(FeedClient::count()),
                 number_format_i18n($age / HOUR_IN_SECONDS, 1)
-            ));
-        $html .= '<tr><th scope="row">' . esc_html__('Kept list', 'taxapireichelt') . '</th><td>' . $state
-            . '<p><label>' . ListPage::field(InputKind::Flag, 'taxapireichelt_load') . ' ' . esc_html__('Load the feed again when saving', 'taxapireichelt') . '</label></p></td></tr>';
-        $html .= '</tbody></table>';
+            );
+        // One settings block for every supplier module (D-1521, design night check 16.12.): name, field, explanation beside it.
+        $rows[] = ['label' => __('Kept list', 'taxapireichelt'), 'control' => '<label>' . ListPage::field(InputKind::Flag, 'taxapireichelt_load') . ' ' . esc_html__('Load the feed again when saving', 'taxapireichelt') . '</label>', 'hint' => $state];
+        $html .= ListPage::settings($rows);
 
         $query = isset($_GET['taxapireichelt_test']) ? sanitize_text_field(wp_unslash((string) $_GET['taxapireichelt_test'])) : '';
         $html .= '<h3>' . esc_html__('Test search', 'taxapireichelt') . '</h3><p>' . ListPage::field(InputKind::Line, '', $query === '' ? 'BC547C' : $query, ['id' => 'taxapireichelt_test', 'placeholder' => 'BC547C']) . ' '
@@ -168,7 +166,7 @@ final class Plugin
                 esc_html(isset($offer['stock']) ? (string) $offer['stock'] : '—'), esc_html($offer['breaks'][0][1] . ' ' . $offer['currency'])];
         }
 
-        return $html . ListPage::grid([[__('Order no.', 'taxapireichelt')], [__('Maker', 'taxapireichelt')], [__('Description', 'taxapireichelt')],
+        return $html . \Taxmod\WordPress\Admin\Table::plain([[__('Order no.', 'taxapireichelt')], [__('Maker', 'taxapireichelt')], [__('Description', 'taxapireichelt')],
             [__('In stock', 'taxapireichelt')], [__('Price', 'taxapireichelt')]], $rows, __('Nothing found.', 'taxapireichelt'));
     }
 
