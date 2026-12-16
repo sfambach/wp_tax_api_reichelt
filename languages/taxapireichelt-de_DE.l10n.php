@@ -3,7 +3,8 @@
 return ['domain' => 'taxapireichelt', 'language' => 'de_DE', 'messages' => [
     'run "composer install" in the plugin folder — the autoloader is missing.' => 'im Plugin-Ordner «composer install» ausführen — der Autoloader fehlt.',
     'needs the Taxonomy Modeller %s or later.' => 'braucht den Taxonomy Modeller %s oder neuer.',
-    '%1$s articles, loaded %2$s hours ago. It is loaded again on the first search after a day.' => '%1$s Artikel, vor %2$s Stunden geladen. Bei der ersten Suche nach einem Tag wird neu geladen.',
+    '%1$s articles, loaded %2$s hours ago. It is renewed every night, or on the first search after a day.' => '%1$s Artikel, vor %2$s Stunden geladen. Wird jede Nacht erneuert, oder bei der ersten Suche nach einem Tag.',
+    'The nightly renewal of %1$s failed: %2$s' => 'Die nächtliche Erneuerung vom %1$s ist fehlgeschlagen: %2$s',
     'A search reads the kept list only; the feed is downloaded at most %d times a day.' => 'Eine Suche liest nur die gespeicherte Liste; der Feed wird höchstens %d-mal am Tag geladen.',
     'Awin gave no usable feed: %s' => 'Awin lieferte keinen brauchbaren Feed: %s',
     'Awin not reachable: %s' => 'Awin nicht erreichbar: %s',
