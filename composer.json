@@ -1,6 +1,6 @@
 {
     "name": "sfambach/wp-tax-api-reichelt",
-    "description": "Taxmod Reichelt \u2014 reads Reichelt order mails for the Taxonomy Modeller.",
+    "description": "Taxmod Reichelt \u2014 prices from Reichelt's product feed (Awin) for the purchasing page of the Taxonomy Modeller.",
     "type": "wordpress-plugin",
     "license": "proprietary",
     "require": {
