@@ -42,8 +42,36 @@ final class Plugin
                 wp_clear_scheduled_hook('taxmod_reichelt_feed_nightly');
             }
 
+            add_action('admin_init', [self::class, 'forgetOldList']);
+
             (new \Taxmod\WordPress\Import\AwinFeedTab(ReicheltShop::SLUG, ReicheltShop::MERCHANT, ReicheltShop::CONSTANT, self::VERSION, self::guide(...)))->register();
         });
+    }
+
+    /**
+     * Up to 0.0.5 the module kept its own list (wp-content/taxmod-reichelt/) and state; since 0.0.6 the modeller's building
+     * block keeps it in wp-content/taxmod-awin/. The old one is removed once (Earth-e2e 16.12.): the folder, its state, its
+     * nightly failure and its call counter. The next search or night loads the feed anew. Only a stat while nothing is left.
+     */
+    public static function forgetOldList(): void
+    {
+        $dir = WP_CONTENT_DIR . '/taxmod-reichelt';
+
+        if (! is_dir($dir)) {
+            return;
+        }
+
+        foreach (['feed.tsv', 'feed.tsv.next', 'feed.tsv.download', '.htaccess', 'index.php'] as $file) {
+            if (is_file($dir . '/' . $file)) {
+                unlink($dir . '/' . $file);
+            }
+        }
+
+        @rmdir($dir);
+
+        foreach (['taxmod_reichelt_feed', 'taxmod_reichelt_feed_failed', 'taxmod_calls_reichelt-awin'] as $option) {
+            delete_option($option);
+        }
     }
 
     /** The box «How to connect» beside the tab (D-963). */
