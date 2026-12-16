@@ -2,8 +2,8 @@
 
 /**
  * Plugin Name:       Taxmod Reichelt
- * Description:       Reads Reichelt order mails from the mailbox of Taxmod Mail and hands them to the inbox of the Taxonomy Modeller.
- * Version:           0.0.1
+ * Description:       Reichelt for the Taxonomy Modeller: prices from Reichelt's product feed (Awin) for the purchasing page.
+ * Version:           0.0.2
  * Requires at least: 6.9
  * Requires PHP:      8.2
  * Author:            Stefan Fambach (SteFam), Claude (Anthropic AI)

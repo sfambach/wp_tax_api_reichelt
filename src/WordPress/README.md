@@ -1,4 +1,5 @@
 # src/WordPress
 
-The boundary: registers the reader with Taxmod Mail (`taxmail_parsers`) and the tab «Reichelt» on the modeller's
-Configuration page. Depends on the modeller (0.1.81 or later) and, to read anything, on Taxmod Mail (0.6.0 or later).
+The boundary: `Plugin` (tab «Reichelt», filter `taxmod_supplier_offers`) and `FeedClient` — the feed downloaded over the
+modeller's limited WordPress HTTP port (D-1713) at most once a day and only when a search asks, kept as a slim list in
+`wp-content/taxmod-reichelt/` (closed to the web). The feed address carries the Awin key and is kept in the modeller's sealed store.
