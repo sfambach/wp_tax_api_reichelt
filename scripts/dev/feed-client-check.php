@@ -16,6 +16,7 @@ function get_option(string $name, mixed $default = false): mixed { global $optio
 function update_option(string $name, mixed $value, mixed $autoload = null): bool { global $options; $options[$name] = $value; return true; }
 function delete_option(string $name): bool { global $options; unset($options[$name]); return true; }
 function wp_mkdir_p(string $dir): bool { return is_dir($dir) || mkdir($dir, 0777, true); }
+function esc_html__(string $text, string $domain = 'default'): string { return $text; }
 function wp_salt(string $scheme = 'auth'): string { return 'salt'; }
 
 $root = dirname(__DIR__, 2);
@@ -69,6 +70,14 @@ try {
 } catch (FeedError $e) {
     $check('without a list a failed load is an error', $e->reason === 'refused');
 }
+
+// Taxmod Mail Readers registers the tab «reichelt» first (Earth-e2e 16.12.: the feed field was missing); the feed joins it.
+$reader = new stdClass();
+$tabs = Plugin::tab(['reichelt' => ['title' => 'Reichelt', 'version' => '9.9', 'reader' => $reader, 'guide' => static fn (): string => '<p>MAIL</p>', 'render' => static fn (): string => '', 'save' => static fn (): null => null]]);
+$check('the tab of Mail Readers keeps its reader and gets the feed', ($tabs['reichelt']['reader'] ?? null) === $reader && $tabs['reichelt']['version'] === Plugin::VERSION
+    && str_contains(($tabs['reichelt']['guide'])(), 'awin.com') && str_contains(($tabs['reichelt']['guide'])(), 'MAIL'));
+$alone = Plugin::tab([]);
+$check('alone the tab is the module\'s', isset($alone['reichelt']['render']) && ! isset($alone['reichelt']['reader']));
 
 array_map('unlink', array_filter(glob(WP_CONTENT_DIR . '/taxmod-reichelt/{,.}*', GLOB_BRACE) ?: [], 'is_file'));
 @rmdir(WP_CONTENT_DIR . '/taxmod-reichelt');
