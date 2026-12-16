@@ -32,6 +32,7 @@ return ['domain' => 'taxapireichelt', 'language' => 'de_DE', 'messages' => [
     'The feed address comes from TAXREICHELT_FEED_URL in wp-config.php.' => 'Die Feed-Adresse kommt aus TAXREICHELT_FEED_URL in wp-config.php.',
     'The purchasing page of Taxmod Stock then shows Reichelt\'s price per position in the Reichelt column. The feed is read into a list on this site and renewed at most once a day; a search never asks Reichelt.' => 'Der Einkauf in Taxmod Stock zeigt dann je Position den Reichelt-Preis in der Spalte Reichelt. Der Feed wird in eine Liste auf dieser Website gelesen und höchstens einmal am Tag erneuert; eine Suche fragt nie bei Reichelt.',
     'The stored address is not an Awin feed download (https://productdata.awin.com/datafeed/…).' => 'Die gespeicherte Adresse ist kein Awin-Feed-Download (https://productdata.awin.com/datafeed/…).',
+    'The address is not an Awin feed download (https://productdata.awin.com/datafeed/…); the stored one is kept.' => 'Die Adresse ist kein Awin-Feed-Download (https://productdata.awin.com/datafeed/…); die gespeicherte bleibt.',
     'The stored address no longer opens — the salts in wp-config.php changed. Enter it again.' => 'Die gespeicherte Adresse lässt sich nicht mehr öffnen — die Salts in wp-config.php haben sich geändert. Bitte neu eingeben.',
     'Too many calls just now; Awin is left alone for a minute.' => 'Gerade zu viele Abrufe; Awin wird eine Minute in Ruhe gelassen.',
     'stored — leave empty to keep it' => 'gespeichert — leer lassen, um sie zu behalten',

@@ -75,7 +75,7 @@ final class Plugin
             'version' => self::VERSION,
             'guide'   => static fn (): string => self::guide() . ($mail === null ? '' : (string) $mail()),
             'render'  => static fn (): string => self::render(),
-            'save'    => static fn (array $post): bool => self::save($post),
+            'save'    => static fn (array $post): bool|string => self::save($post),
         ];
 
         return $tabs;
@@ -189,11 +189,12 @@ final class Plugin
     }
 
     /**
-     * The modeller has checked capability and nonce (D-945); the address is sanitized here.
+     * The modeller has checked capability and nonce (D-945); the address is sanitized here. A string answers why nothing was saved
+     * (shown by the modeller with the «Not saved:» notice; an older modeller still shows «Saved.»).
      *
      * @param array<string, mixed> $post already unslashed
      */
-    private static function save(array $post): bool
+    private static function save(array $post): bool|string
     {
         $address = self::address();
 
@@ -207,8 +208,9 @@ final class Plugin
 
             $url = is_string($post['taxapireichelt_url'] ?? null) ? trim(esc_url_raw($post['taxapireichelt_url'])) : '';
 
+            // Earth e2e 16.12.: a wrong host was dropped under «Saved.» — the modeller shows this reason instead (string answer).
             if ($url !== '' && ! AwinFeed::isFeedUrl($url)) {
-                return false;
+                return __('The address is not an Awin feed download (https://productdata.awin.com/datafeed/…); the stored one is kept.', 'taxapireichelt');
             }
 
             $address->save([$url]);
@@ -217,8 +219,8 @@ final class Plugin
         if (! empty($post['taxapireichelt_load']) && $address->values() !== null) {
             try {
                 self::client()->load();
-            } catch (FeedError) {
-                return false;
+            } catch (FeedError $e) {
+                return self::message($e);
             }
         }
 
