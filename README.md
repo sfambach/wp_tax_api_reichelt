@@ -14,10 +14,10 @@ Reichelt connection for the [Taxonomy Modeller](https://github.com/sfambach/wp-t
   «BC547C»), then articles whose name holds every word. At most 10 hits.
 - Per offer: Reichelt number, maker and maker number, name, stock when the feed has it, and the feed's one price as a break
   from 1 (the shop price for private customers, VAT included), with the shop link (not the affiliate link).
-- **Loading:** only when asked — a search, or «Load the feed again when saving» — and the kept list is older than a day;
-  then the feed (CSV, gzip or plain) is downloaded over the modeller's limited port (D-1713: at most 3 a day) and read into
+- **Loading:** every night at 04:00 by WordPress cron (on Strato driven by its hourly cron job), and besides when asked — a
+  search, or «Load the feed again when saving» — while the kept list is older than a day; then the feed (CSV, gzip or plain) is downloaded over the modeller's limited port (D-1713: at most 3 a day) and read into
   a slim list in `wp-content/taxmod-reichelt/` (closed to the web). A search reads that list, never the web. When a renewal
-  fails, the older list keeps answering and the page says why.
+  fails, the older list keeps answering and the page says why; a failed night is shown in the tab until the next success.
 - **Not:** price breaks (the feed has one price), cart and orders (cart file as before), mails (moved to
   [Taxmod Mail Readers](https://github.com/sfambach/wp_tax_api_mailreaders), D-1591).
 

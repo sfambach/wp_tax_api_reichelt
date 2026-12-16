@@ -8,6 +8,7 @@
 
 define('ABSPATH', __DIR__ . '/');
 define('DAY_IN_SECONDS', 86400);
+define('HOUR_IN_SECONDS', 3600);
 define('WP_CONTENT_DIR', sys_get_temp_dir() . '/reichelt-check-' . getmypid());
 define('TAXREICHELT_FEED_URL', 'https://productdata.awin.com/datafeed/download/apikey/x/fid/1/format/csv/compression/gzip/');
 
@@ -17,6 +18,7 @@ function update_option(string $name, mixed $value, mixed $autoload = null): bool
 function delete_option(string $name): bool { global $options; unset($options[$name]); return true; }
 function wp_mkdir_p(string $dir): bool { return is_dir($dir) || mkdir($dir, 0777, true); }
 function esc_html__(string $text, string $domain = 'default'): string { return $text; }
+function register_deactivation_hook(string $file, callable $callback): void {}
 function wp_salt(string $scheme = 'auth'): string { return 'salt'; }
 
 $root = dirname(__DIR__, 2);
@@ -63,7 +65,22 @@ $awin->fail = true;
 [$offers, $why] = $client->search('1N4148');
 $check('a failed renewal keeps the old list answering and says why', ($offers[0]['number'] ?? '') === '1N 4148' && $why instanceof FeedError && $why->reason === 'refused');
 
+// The nightly renewal: nothing while the list is fresh; a failure is kept, not thrown; a success clears it.
+$awin->fail = false;
+$options[FeedClient::STATE]['at'] = time();
+$asked = count($awin->asked);
+FeedClient::nightly(Plugin::address(), $awin);
+$check('nightly leaves a fresh list alone', count($awin->asked) === $asked);
+$options[FeedClient::STATE]['at'] = time() - 2 * DAY_IN_SECONDS;
+$awin->fail = true;
+FeedClient::nightly(Plugin::address(), $awin);
+$check('a failed night is kept for the settings', (FeedClient::failed()['reason'] ?? '') === 'refused' && count($awin->asked) === $asked + 1);
+$awin->fail = false;
+FeedClient::nightly(Plugin::address(), $awin);
+$check('a good night renews the list and clears the failure', FeedClient::failed() === null && FeedClient::age() !== null && FeedClient::age() < 60);
+
 FeedClient::forget();
+$awin->fail = true;
 try {
     $client->search('BC547C');
     $check('without a list a failed load is an error', false);

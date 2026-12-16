@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Taxmod Reichelt
  * Description:       Reichelt for the Taxonomy Modeller: prices from Reichelt's product feed (Awin) for the purchasing page.
- * Version:           0.0.3
+ * Version:           0.0.4
  * Requires at least: 6.9
  * Requires PHP:      8.2
  * Author:            Stefan Fambach (SteFam), Claude (Anthropic AI)
@@ -20,6 +20,9 @@
 if (! defined('ABSPATH')) {
     exit;
 }
+
+// The nightly renewal stops with the module (hook name written out: nothing of the module is loaded here).
+register_deactivation_hook(__FILE__, static fn () => wp_clear_scheduled_hook('taxmod_reichelt_feed_nightly'));
 
 $taxapireicheltAutoloader = __DIR__ . '/vendor/autoload.php';
 
