@@ -45,14 +45,33 @@ final class Plugin
             }
 
             add_filter('taxmod_supplier_offers', [self::class, 'offers'], 20, 2);
-            add_filter('taxmod_config_tabs', static fn (array $tabs): array => $tabs + [self::TAB => [
-                'title'   => 'Reichelt',
-                'version' => self::VERSION,
-                'guide'   => self::guide(...),
-                'render'  => static fn (): string => self::render(),
-                'save'    => static fn (array $post): bool => self::save($post),
-            ]], 30);
+            // One tab «Reichelt» (D-1007): Taxmod Mail Readers registers it first, with the mail reader; the feed joins it after
+            // (priority 31), keeping the reader so the part «Mail» stays. Alone, the tab is this module's.
+            add_filter('taxmod_config_tabs', [self::class, 'tab'], 31);
         });
+    }
+
+    /**
+     * The tab «Reichelt» with the feed, joined to the one Taxmod Mail Readers may have registered: its reader and its guide stay.
+     *
+     * @param array<string, array<string, mixed>> $tabs
+     * @return array<string, array<string, mixed>>
+     */
+    public static function tab(mixed $tabs): array
+    {
+        $tabs  = is_array($tabs) ? $tabs : [];
+        $there = is_array($tabs[self::TAB] ?? null) ? $tabs[self::TAB] : [];
+        $mail  = isset($there['guide']) && is_callable($there['guide']) ? $there['guide'] : null;
+        $tabs[self::TAB] = [
+            ...$there,
+            'title'   => 'Reichelt',
+            'version' => self::VERSION,
+            'guide'   => static fn (): string => self::guide() . ($mail === null ? '' : (string) $mail()),
+            'render'  => static fn (): string => self::render(),
+            'save'    => static fn (array $post): bool => self::save($post),
+        ];
+
+        return $tabs;
     }
 
     /**
